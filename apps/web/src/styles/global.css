@@ -1,0 +1,119 @@
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --text: #14283b;
+  --muted: #566879;
+  --border: #d5dde4;
+  /* Borders of inputs need more contrast than dividers to be seen as controls. */
+  --control-border: #7d8c9a;
+  --primary: #0b6470;
+  --primary-strong: #084c55;
+  --primary-soft: #e3eff1;
+  --approve: #17693f;
+  --approve-bg: #e6f4ec;
+  --refer: #8a4b00;
+  --refer-bg: #fff2dc;
+  --reject: #a3211a;
+  --reject-bg: #fce9e7;
+  --neutral-bg: #e9eef2;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --radius: 6px;
+
+  --text-small: 0.8125rem;
+  --text-body: 0.875rem;
+  --text-heading: 1rem;
+  --text-title: 1.375rem;
+
+  color: var(--text);
+  background: var(--bg);
+  font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.45;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-size: var(--text-body);
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  font-size: var(--text-title);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--text-heading);
+}
+
+h3,
+h4 {
+  font-size: var(--text-body);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+a {
+  color: var(--primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+svg {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition: none !important;
+  }
+}
