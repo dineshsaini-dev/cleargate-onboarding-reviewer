@@ -114,7 +114,11 @@ export const RunDetailResponseSchema = z.strictObject({
   findings: z.array(FindingSchema.extend({ agent: AgentNameSchema })),
   recommendation: RecommendationOutputSchema.nullable(),
   policy: z
-    .strictObject({ outcome: OutcomeSchema, reasons: z.array(PolicyReasonSchema) })
+    .strictObject({
+      outcome: OutcomeSchema,
+      reasons: z.array(PolicyReasonSchema),
+      durationMs: z.number().int().nonnegative(),
+    })
     .nullable(),
   /** Reasons can reveal a sanctions concern, so they must not reach the customer. */
   reasonsVisibility: z.literal('INTERNAL_NOT_FOR_CUSTOMER'),
@@ -128,8 +132,8 @@ export type RunDetailResponse = z.infer<typeof RunDetailResponseSchema>;
 
 export const DecisionRequestSchema = z.strictObject({
   outcome: FinalOutcomeSchema,
-  reviewerName: z.string().trim().min(1).max(REVIEWER_NAME_MAX),
-  reason: z.string().trim().min(1).max(REASON_MAX),
+  reviewerName: z.string().trim().min(1, 'This field is required').max(REVIEWER_NAME_MAX),
+  reason: z.string().trim().min(1, 'This field is required').max(REASON_MAX),
 });
 export type DecisionRequest = z.infer<typeof DecisionRequestSchema>;
 

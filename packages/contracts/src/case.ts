@@ -5,7 +5,7 @@ const SHORT_TEXT_MAX = 120;
 const LONG_TEXT_MAX = 1000;
 const MAX_DOCUMENTS = 20;
 
-const shortText = z.string().trim().min(1).max(SHORT_TEXT_MAX);
+const shortText = z.string().trim().min(1, 'This field is required').max(SHORT_TEXT_MAX);
 const CountryCodeSchema = z
   .string()
   .regex(/^[A-Z]{2}$/, 'Use a two-letter country code in capitals, for example GB');
