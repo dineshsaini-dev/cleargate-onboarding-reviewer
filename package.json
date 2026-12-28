@@ -1,0 +1,25 @@
+{
+  "name": "cleargate",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "codegen": "pnpm --filter @cleargate/api db:generate && pnpm --filter @cleargate/contracts build",
+    "dev": "pnpm codegen && pnpm -r --parallel dev",
+    "build": "pnpm codegen && pnpm -r build",
+    "typecheck": "pnpm codegen && pnpm -r typecheck",
+    "lint": "pnpm codegen && eslint .",
+    "test": "pnpm codegen && pnpm -r test",
+    "db:migrate": "pnpm --filter @cleargate/api db:migrate",
+    "db:seed": "pnpm codegen && pnpm --filter @cleargate/api db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

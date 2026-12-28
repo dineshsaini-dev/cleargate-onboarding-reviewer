@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Install scripts these packages need: Prisma engines and the esbuild binary.
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
