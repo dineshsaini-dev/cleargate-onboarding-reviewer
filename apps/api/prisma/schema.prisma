@@ -1,0 +1,147 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RunState {
+  CREATED
+  ANALYSING
+  RECOMMENDING
+  POLICY_CHECK
+  AWAITING_HUMAN
+  COMPLETED
+  FAILED
+}
+
+enum RunMode {
+  HUMAN_APPROVAL_REQUIRED
+  HUMAN_ON_EXCEPTION
+}
+
+enum Outcome {
+  APPROVE
+  REFER
+  REJECT
+}
+
+enum AgentName {
+  DOCUMENT_COMPLETENESS
+  IDENTITY_CONSISTENCY
+  RISK_INDICATOR
+  RECOMMENDATION
+}
+
+enum AgentStatus {
+  SUCCESS
+  PARTIAL
+  FAILED
+}
+
+enum DecisionSource {
+  POLICY
+  HUMAN
+}
+
+enum ActionType {
+  OPEN_ACCOUNT
+  CLOSE_APPLICATION
+}
+
+model OnboardingCase {
+  id        String      @id @default(uuid()) @db.Uuid
+  reference String      @unique
+  content   Json
+  createdAt DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime    @updatedAt @db.Timestamptz(3)
+  runs      ReviewRun[]
+}
+
+/// A partial unique index in the first migration allows one open run per case.
+model ReviewRun {
+  id             String           @id @default(uuid()) @db.Uuid
+  caseId         String           @db.Uuid
+  case           OnboardingCase   @relation(fields: [caseId], references: [id])
+  mode           RunMode
+  state          RunState         @default(CREATED)
+  /// The case as it was when the run started, so later edits never change an old review.
+  caseSnapshot   Json
+  recommendation Json?
+  policyOutcome  Outcome?
+  policyReasons  Json?
+  failureReason  String?
+  /// Optimistic lock for state changes.
+  version        Int              @default(0)
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+  executions     AgentExecution[]
+  decision       Decision?
+  action         ActionExecution?
+  auditEvents    AuditEvent[]
+
+  @@index([caseId, createdAt])
+  @@index([state])
+}
+
+model AgentExecution {
+  id            String      @id @default(uuid()) @db.Uuid
+  runId         String      @db.Uuid
+  run           ReviewRun   @relation(fields: [runId], references: [id])
+  agent         AgentName
+  attempt       Int
+  status        AgentStatus
+  output        Json?
+  /// What a PARTIAL result could not analyse.
+  missing       String[]
+  error         Json?
+  agentVersion  String
+  promptVersion String
+  inputHash     String
+  durationMs    Int
+  startedAt     DateTime    @db.Timestamptz(3)
+
+  @@unique([runId, agent, attempt])
+}
+
+model Decision {
+  id           String         @id @default(uuid()) @db.Uuid
+  runId        String         @unique @db.Uuid
+  run          ReviewRun      @relation(fields: [runId], references: [id])
+  outcome      Outcome
+  source       DecisionSource
+  reviewerName String?
+  reason       String
+  decidedAt    DateTime       @db.Timestamptz(3)
+}
+
+model ActionExecution {
+  id             String     @id @default(uuid()) @db.Uuid
+  runId          String     @unique @db.Uuid
+  run            ReviewRun  @relation(fields: [runId], references: [id])
+  type           ActionType
+  idempotencyKey String     @unique
+  executedAt     DateTime   @db.Timestamptz(3)
+}
+
+/// Append-only: a trigger in the first migration rejects UPDATE and DELETE.
+model AuditEvent {
+  id            String    @id @default(uuid()) @db.Uuid
+  /// Orders events that share a timestamp.
+  sequence      BigInt    @unique @default(autoincrement())
+  runId         String    @db.Uuid
+  run           ReviewRun @relation(fields: [runId], references: [id])
+  eventType     String
+  actor         String
+  agentVersion  String?
+  promptVersion String?
+  inputHash     String?
+  result        String?
+  reason        String?
+  occurredAt    DateTime  @db.Timestamptz(3)
+
+  @@index([runId, sequence])
+}
