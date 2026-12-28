@@ -1,8 +1,9 @@
+import 'reflect-metadata';
 import { SystemClock } from './clock/clock.js';
 import { parseAppConfig } from './config/app-config.js';
 import { loadEnvFile } from './config/load-env-file.js';
 import { createPrismaClient } from './database/prisma-client.js';
-import { seedCases } from './modules/cases/seed/seed-cases.js';
+import { seedCases } from './modules/cases/index.js';
 
 loadEnvFile();
 const prisma = createPrismaClient(parseAppConfig(process.env).DATABASE_URL);
